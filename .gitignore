@@ -1,0 +1,11 @@
+# Compiled binaries
+*.exe
+*.o
+*.out
+
+# Temporary files
+*.tmp
+*.log
+
+# VS Code settings
+.vscode/
