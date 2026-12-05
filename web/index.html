@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ResearchMate: data structure lab</title>
+<style>
+:root{--bg:#0b1b3b;--pn:#0f2650;--ln:#4f78b5;--ink:#e9f1ff;--dim:#8ea9d6;--amber:#ffb84d;--mint:#5eead4;--sky:#7cc4ff;--coral:#ff7b7b;font:13px/1.35 Bahnschrift,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:linear-gradient(rgba(124,196,255,.07) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(124,196,255,.07) 1px,transparent 1px) 0 0/24px 24px,var(--bg)}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:9px 16px;border-bottom:1px solid var(--ln)}
+header b{font-size:21px;letter-spacing:.05em;margin-right:12px}
+header span,#stats,.dim{color:var(--dim)}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:7px 12px;border-bottom:1px solid var(--ln);background:rgba(8,23,58,.6)}
+#bar form{display:flex;align-items:center;gap:4px}
+#bar b{margin-right:4px;color:var(--amber);font-weight:600}
+#bar input{width:70px}#bar [name=title]{width:150px}#bar [name=tags]{width:130px}#bar [name=author]{width:90px}
+#msg{flex:1;text-align:right;color:var(--mint)}#msg.bad{color:var(--coral)}
+main{flex:1;min-height:0;display:grid;gap:10px;padding:10px;grid-template-columns:340px repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c h h t t p p" "c b b b g g g"}
+.p{position:relative;display:flex;flex-direction:column;min-height:0;background:rgba(15,38,80,.75);border:1px solid var(--ln)}
+.p::before,.p::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--amber)}
+.p::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.p::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+h2{margin:0;padding:7px 12px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--ln)}
+h2 small{font:11px Consolas,monospace;color:var(--dim);font-weight:400;text-align:right}
+.bd{flex:1;min-height:0;overflow:auto;padding:8px 10px}
+svg{width:100%;height:100%;display:block}
+input{min-width:0;background:#08173a;color:var(--ink);border:1px solid var(--ln);padding:4px 6px;font:12px Consolas,monospace}
+button{background:var(--sky);color:#06162f;border:0;padding:4px 10px;font:inherit;font-weight:600;cursor:pointer}
+#clr{background:none;color:var(--sky);border:1px solid var(--sky);padding:1px 8px;font-weight:400}
+input:focus,button:focus-visible{outline:2px solid var(--amber)}
+#ops form{display:grid;grid-template-columns:98px 1fr auto;gap:6px;align-items:center;padding:4px 10px;border-bottom:1px dashed rgba(79,120,181,.45)}
+.fs{display:flex;gap:4px}.fs input{flex:1;width:100%}
+.n{display:inline-block;min-width:22px;padding:0 5px;margin:1px 0;text-align:center;font:600 11px Consolas,monospace;font-style:normal;border:1px solid var(--sky);border-radius:3px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:1px 4px;border-left:2px solid transparent}
+.row.probe{border-color:var(--amber);background:rgba(255,184,77,.13)}
+.ix{width:20px;color:var(--dim);font:11px Consolas,monospace}
+em{color:var(--dim);font-style:normal}
+.hg{display:grid;grid-template-rows:repeat(16,auto);grid-auto-flow:column;grid-template-columns:1fr 1fr;column-gap:10px}
+.e{stroke:var(--ln);stroke-width:1.5}.pe{stroke:var(--coral);stroke-width:3.5}
+.v{cursor:pointer}.v circle{fill:var(--pn);stroke:var(--sky);stroke-width:1.5}
+.v text{fill:var(--ink);font:600 9.5px Consolas,monospace;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.v text.sub{fill:var(--dim);font-weight:400;font-size:9px}
+.hit,.start,.top{--c:var(--amber)}.match,.l1,.rec{--c:var(--mint)}.l2,.cl{--c:var(--sky)}.path{--c:var(--coral)}
+.n.on{background:var(--c);color:#06162f;border-color:var(--c)}
+.v.on circle{fill:var(--c);stroke:var(--c)}.v.on text:not(.sub){fill:#06162f}
+.n.sel{outline:2px solid var(--amber);outline-offset:1px}.v.sel circle{stroke:var(--amber);stroke-width:3.5}
+.card{padding:8px 10px;margin-bottom:8px;border:1px solid var(--ln);background:rgba(8,23,58,.6)}
+.card b{display:block;font-size:14px}.card div{margin-top:3px}
+u{display:inline-block;margin:0 5px 0 0;text-decoration:none;color:var(--mint);font:11px Consolas,monospace}
+.trace{margin:6px 0;padding-left:8px;border-left:2px solid var(--amber)}
+.rr{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:2px 0;border-bottom:1px solid rgba(79,120,181,.25)}
+.rr small{color:var(--dim)}
+.arr{margin:4px 0 0;line-height:1.9}
+.legend{margin:0;padding:6px 10px;border-top:1px solid var(--ln);color:var(--dim);font-size:11px}
+@media (max-width:1100px){body{height:auto}main{display:block}.p{margin-bottom:10px;height:380px}}
+@media (prefers-reduced-motion:no-preference){.n,.v circle{transition:background .25s,fill .25s}}
+</style></head><body>
+<header><div><b>ResearchMate</b><span>Live view of the C++ data structures behind the paper library</span></div><div id="stats"></div></header>
+<div id="bar">
+  <form id="add"><b>Add paper</b><input name="id" type="number" placeholder="ID" required><input name="year" type="number" placeholder="Year" required><input name="title" placeholder="Title" required><input name="author" placeholder="Author"><input name="citations" type="number" placeholder="Citations" value="0"><input name="tags" placeholder="tags, comma, list"><button>Add</button></form>
+  <form id="con"><b>Connect</b><input name="a" type="number" placeholder="ID"><input name="b" type="number" placeholder="ID"><button>Connect</button></form>
+  <form id="rem"><b>Remove</b><input name="id" type="number" placeholder="ID"><button>Remove</button></form>
+  <div id="msg">Ready.</div>
+</div>
+<main>
+  <aside class="p" style="grid-area:c"><h2>Operations</h2><div id="ops"></div>
+    <h2>Result <button id="clr">Clear highlights</button></h2><div class="bd" id="resB"></div>
+    <p class="legend">Colors: amber is the start or a found paper, mint is level 1 or a match, sky is level 2 or a group, coral is a path. Click any node to select it.</p></aside>
+  <section class="p" style="grid-area:h"><h2>Part 1: Paper storage<small>hash table, bucket = id mod 31, find O(1)</small></h2><div class="bd" id="hashB"></div></section>
+  <section class="p" style="grid-area:t"><h2>Part 2: Tag index<small>hash table, bucket = hash(tag) mod 23</small></h2><div class="bd" id="tagB"></div></section>
+  <section class="p" style="grid-area:p"><h2>Part 6: Top papers<small>max-heap, push and pop O(log n)</small></h2><div class="bd" id="heapB"></div></section>
+  <section class="p" style="grid-area:b"><h2>Part 3: Papers by year<small>BST, earlier years left, range search O(h + k)</small></h2><div class="bd" id="bstB"></div></section>
+  <section class="p" style="grid-area:g"><h2>Parts 4 and 5: Connections<small>graph with adjacency lists, BFS and DFS O(V + E)</small></h2><div class="bd" id="graphB"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),TS=31,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S={p:{},g:{nodes:[],edges:[],groups:0},t:[],i:{hash:[],bst:null,heap:[]},sel:0,hl:{},rows:[],trace:'',probe:-1,tag:'',path:[],pos:{},h:0};
+const api=async(u,d)=>(await fetch(u+'?'+new URLSearchParams(d||{}))).json();
+const tt=id=>{const p=S.p[id];return p?esc(`${p.title} (${p.year}, ${p.citations.toLocaleString()} citations)`):''};
+const cls=id=>(S.hl[id]?'on '+S.hl[id].k:'')+(id==S.sel?' sel':'');
+const chip=id=>`<i class="n ${cls(id)}" data-id="${id}" title="${tt(id)}">${id}</i>`;
+const say=(m,bad)=>{const e=$('#msg');e.textContent=m;e.className=bad?'bad':''};
+const clear=()=>{S.hl={};S.rows=[];S.trace='';S.probe=-1;S.tag='';S.path=[]};
+function show(t,items,k,extra){clear();S.trace=t;S.rows=items;items.forEach(([id,n,kk])=>S.hl[id]={k:kk||k});Object.assign(S,extra||{});draw()}
+
+async function load(){
+  const [ps,g,t,i]=await Promise.all(['papers','graph','tags','inspect'].map(x=>api('/api/'+x)));
+  S.p={};ps.forEach(p=>S.p[p.id]=p);S.g=g;S.t=t;S.i=i;
+  if(!S.p[S.sel])S.sel=0;
+  layout();nextId();draw();
+}
+function nextId(){let n=1;while(S.p[n])n++;$('#add [name=id]').value=n<=100?n:''}
+
+function layout(){
+  const W=620,H=300,ids=S.g.nodes,P=S.pos;
+  ids.forEach((id,k)=>{if(!P[id]){const a=k*2.4;P[id]={x:W/2+Math.cos(a)*120,y:H/2+Math.sin(a)*90,vx:0,vy:0}}});
+  Object.keys(P).forEach(id=>{if(!ids.includes(+id))delete P[id]});
+  for(let it=0;it<250;it++){
+    for(const a of ids)for(const b of ids){if(a>=b)continue;const A=P[a],B=P[b];let dx=A.x-B.x,dy=A.y-B.y,d=Math.hypot(dx,dy)||1,f=1800/(d*d);A.vx+=dx/d*f;A.vy+=dy/d*f;B.vx-=dx/d*f;B.vy-=dy/d*f}
+    for(const [a,b] of S.g.edges){const A=P[a],B=P[b];let dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,f=(d-60)*.02;A.vx+=dx/d*f;A.vy+=dy/d*f;B.vx-=dx/d*f;B.vy-=dy/d*f}
+    for(const id of ids){const p=P[id];p.vx+=(W/2-p.x)*.004;p.vy+=(H/2-p.y)*.006;p.x=Math.max(16,Math.min(W-16,p.x+p.vx*.5));p.y=Math.max(16,Math.min(H-16,p.y+p.vy*.5));p.vx*=.6;p.vy*=.6}
+  }
+}
+
+function draw(){hashV();tagV();heapV();bstV();graphV();resV();
+  $('#stats').textContent=`${Object.keys(S.p).length} of 100 papers, ${S.t.length} tags, ${S.g.edges.length} connections, ${S.g.groups} research groups, BST height ${S.h}`}
+
+function hashV(){let h='';
+  for(let b=0;b<TS;b++){const ids=S.i.hash[b]||[];
+    h+=`<div class="row${b==S.probe?' probe':''}"><span class="ix">${b}</span>${ids.map(chip).join('<em>→</em>')}${ids.length?'<em>→</em>':''}<em>∅</em></div>`}
+  $('#hashB').innerHTML=`<div class="hg">${h}</div>`}
+
+function tagV(){
+  const t=[...S.t].sort((a,b)=>a.bucket-b.bucket||(a.tag<b.tag?-1:1));
+  $('#tagB').innerHTML=t.map(e=>`<div class="row${e.tag==S.tag?' probe':''}"><span class="ix">${e.bucket}</span><b>${esc(e.tag)}</b><em>→</em>${e.ids.map(chip).join('<em>→</em>')}</div>`).join('')}
+
+function heapV(){
+  const a=S.i.heap,m=a.slice(0,31),W=330;
+  const P=i=>{const l=31-Math.clz32(i+1),j=i+1-(1<<l);return[(j+.5)/(1<<l)*W,18+l*38]};
+  let s='';
+  m.forEach((x,i)=>{if(i){const[x1,y1]=P(i),[x2,y2]=P((i-1)>>1);s+=`<line class="e" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}});
+  s+=m.map((x,i)=>{const[cx,cy]=P(i);return`<g class="v ${cls(x.id)}" data-id="${x.id}"><title>${tt(x.id)}</title><circle cx="${cx}" cy="${cy}" r="9"/><text x="${cx}" y="${cy}">${x.id}</text></g>`}).join('');
+  $('#heapB').innerHTML=`<svg viewBox="0 0 ${W} 176" style="height:auto">${s}</svg><p class="arr"><span class="dim">Array order${a.length>31?', first 31 drawn':''}:</span> ${a.map(x=>chip(x.id)).join(' ')}</p>`}
+
+function bstV(){
+  const nodes=[];let n=0,mh=0;
+  (function go(t,d){if(!t)return;go(t.left,d+1);t.x=n++;t.d=d;mh=Math.max(mh,d);nodes.push(t);go(t.right,d+1)})(S.i.bst,0);
+  S.h=nodes.length?mh+1:0;
+  const X=t=>16+t.x*28,Y=t=>20+t.d*46,W=32+n*28,H=56+mh*46;
+  let s='';
+  (function ed(t){if(!t)return;[t.left,t.right].forEach(c=>{if(c){s+=`<line class="e" x1="${X(t)}" y1="${Y(t)}" x2="${X(c)}" y2="${Y(c)}"/>`;ed(c)}})})(S.i.bst);
+  s+=nodes.map(t=>`<g class="v ${cls(t.id)}" data-id="${t.id}"><title>${tt(t.id)}</title><circle cx="${X(t)}" cy="${Y(t)}" r="13"/><text x="${X(t)}" y="${Y(t)}">${t.year}</text><text class="sub" x="${X(t)}" y="${Y(t)+23}">#${t.id}</text></g>`).join('');
+  $('#bstB').innerHTML=nodes.length?`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet">${s}</svg>`:'<p class="dim">The tree is empty. Add a paper.</p>'}
+
+function graphV(){
+  const P=S.pos,pe=new Set();
+  for(let i=1;i<S.path.length;i++)pe.add(Math.min(S.path[i-1],S.path[i])+'-'+Math.max(S.path[i-1],S.path[i]));
+  let s=S.g.edges.map(([a,b])=>`<line class="e${pe.has(a+'-'+b)?' pe':''}" x1="${P[a].x}" y1="${P[a].y}" x2="${P[b].x}" y2="${P[b].y}"/>`).join('');
+  s+=S.g.nodes.map(id=>`<g class="v ${cls(id)}" data-id="${id}"><title>${tt(id)}</title><circle cx="${P[id].x}" cy="${P[id].y}" r="13"/><text x="${P[id].x}" y="${P[id].y}">${id}</text></g>`).join('');
+  $('#graphB').innerHTML=`<svg viewBox="0 0 620 300">${s}</svg>`}
+
+function resV(){
+  const p=S.p[S.sel];
+  $('#resB').innerHTML=(p?`<div class="card"><b>${esc(p.title)}</b><div class="dim">#${p.id}, ${esc(p.author)}, ${p.year}, ${p.citations.toLocaleString()} citations</div><div>${p.tags.map(t=>`<u>${esc(t)}</u>`).join('')}</div><div>Connected to ${p.neighbors.map(chip).join(' ')||'no papers yet'}</div></div>`:'<div class="card dim">Click any node, bucket entry or tag entry to inspect that paper.</div>')
+  +(S.trace?`<p class="trace">${esc(S.trace)}</p>`:'<p class="trace dim">Run an operation to see which structures it touches.</p>')
+  +S.rows.map(([id,n])=>`<div class="rr" data-id="${id}">${chip(id)}<span>${esc(S.p[id]?S.p[id].title:'')}</span><small>${esc(n||'')}</small></div>`).join('')}
+
+function pick(id){S.sel=id;document.querySelectorAll('#ops [name=id],#ops [name=a]').forEach(i=>i.value=id);draw()}
+document.addEventListener('click',e=>{const n=e.target.closest('[data-id]');if(n)pick(+n.dataset.id)});
+$('#clr').onclick=()=>{clear();draw()};
+
+const OPS=[
+ ['find','Find by ID','hash table, O(1)',[['id','ID']]],
+ ['search','Search title','scan all papers, O(n)',[['q','word']]],
+ ['tag','Papers by tag','tag hash table, O(k)',[['tag','tag']]],
+ ['range','Year range','BST, O(h + k)',[['y1','from',2012],['y2','to',2018]]],
+ ['near','Related papers','BFS, O(V + E)',[['id','ID'],['lv','levels',2]]],
+ ['path','Shortest path','BFS, O(V + E)',[['a','from'],['b','to']]],
+ ['cluster','Research group','DFS, O(V + E)',[['id','ID']]],
+ ['top','Top cited','max-heap, O(n + N log n)',[['n','N',5]]],
+ ['rec','Recommend','BFS and max-heap, O(V + E + log n)',[['id','ID']]]];
+$('#ops').innerHTML=OPS.map(([k,t,c,f])=>`<form data-op="${k}" title="${c}"><b>${t}</b><div class="fs">${f.map(([n,ph,v])=>`<input name="${n}" placeholder="${ph}" value="${v??''}" autocomplete="off">`).join('')}</div><button>Run</button></form>`).join('');
+
+const run={
+ async find(v){const id=+v.id,b=id%TS,p=S.p[id];if(p)S.sel=id;
+  show(`h(${id}) = ${id} mod ${TS} = ${b}. Only bucket ${b} is checked${p?', and the paper sits in its chain.':', and its chain has no such paper.'}`,p?[[id,'bucket '+b]]:[],'hit',{probe:b})},
+ async search(v){const ids=await api('/api/search',{q:v.q});
+  show(`Compared "${v.q}" with all ${Object.keys(S.p).length} titles, one by one.`,ids.map(id=>[id]),'match')},
+ async tag(v){const g=v.tag.trim().toLowerCase(),e=S.t.find(x=>x.tag==g);
+  show(e?`"${g}" hashes to bucket ${e.bucket}; its list holds ${e.ids.length} papers.`:`No paper has the tag "${g}".`,e?e.ids.map(id=>[id]):[],'match',{tag:e?g:''})},
+ async range(v){const ids=await api('/api/timeline',{from:v.y1,to:v.y2});
+  show(`The BST skips every branch that cannot hold ${v.y1} to ${v.y2}. Results come out sorted by year.`,ids.map(id=>[id,String(S.p[id].year)]),'match')},
+ async near(v){const r=await api('/api/nearby',{id:v.id,level:v.lv}),o=r.filter(x=>x.id!=v.id);
+  if(S.p[v.id])S.sel=+v.id;
+  show(o.length?`BFS from #${v.id} reached ${o.length} papers within ${v.lv} levels.`:'No related papers. Check the ID or add connections.',
+   S.p[v.id]?[[+v.id,'start','start'],...o.map(x=>[x.id,'level '+x.level,x.level==1?'l1':'l2'])]:[])},
+ async path(v){const p=(await api('/api/path',{from:v.a,to:v.b})).path;
+  show(p.length?`BFS found a path with ${p.length-1} hop(s).`:'No path. The papers are in different groups, or an ID is wrong.',p.map((id,i)=>[id,'step '+i]),'path',{path:p})},
+ async cluster(v){const ids=await api('/api/cluster',{id:v.id});if(S.p[v.id])S.sel=+v.id;
+  show(ids.length?`DFS from #${v.id} reached ${ids.length} papers: the whole research group.`:'Nothing found. Check the ID.',ids.map(id=>[id]),'cl')},
+ async top(v){const ids=await api('/api/top',{n:v.n});
+  show(`The max-heap gave up its ${ids.length} largest citation counts, largest first.`,ids.map((id,i)=>[id,`rank ${i+1}, ${S.p[id].citations.toLocaleString()} citations`]),'top')},
+ async rec(v){const r=await api('/api/recommend',{id:v.id});if(S.p[v.id])S.sel=+v.id;
+  show(r.length?'Papers within 2 hops went into a max-heap. Score = shared tags first, then closeness, then citations. The best 5 were popped.':'No recommendations. The paper has no connections yet.',r.map(x=>[x.id,`${x.shared} shared tags, ${x.level} hop${x.level>1?'s':''}`]),'rec')}};
+$('#ops').onsubmit=async e=>{e.preventDefault();const f=e.target.closest('form'),o=OPS.find(x=>x[0]==f.dataset.op);
+  try{await run[o[0]](Object.fromEntries(new FormData(f)));S.trace+=` Time: ${o[2]}.`;resV();say('Ready.')}catch(x){say('Could not reach the C++ server.',1)}};
+
+async function mut(u,d,ok){const r=await api(u,d);if(r.error){say(r.error,1);return false}say(ok);clear();await load();return true}
+$('#add').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+  if(await mut('/api/add',d,`Added #${d.id}: stored in the hash table, tag index, BST and graph.`)){e.target.reset();nextId()}};
+$('#con').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+  if(await mut('/api/connect',d,`Connected #${d.a} and #${d.b}: each is now in the other's adjacency list.`))e.target.reset()};
+$('#rem').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+  if(await mut('/api/remove',d,`Removed #${d.id} from every structure.`))e.target.reset()};
+
+load().catch(()=>say('Could not reach the C++ server. Is researchmate.exe running?',1));
+</script></body></html>
