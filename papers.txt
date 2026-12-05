@@ -1,0 +1,24 @@
+# id|title|author|year|citations|tags (sample data, citation counts are rough numbers)
+1|Attention Is All You Need|Vaswani|2017|95000|nlp,transformers,deep learning
+2|BERT Pre-training of Deep Bidirectional Transformers|Devlin|2018|75000|nlp,transformers
+3|ImageNet Classification with Deep CNNs|Krizhevsky|2012|120000|vision,deep learning
+4|Deep Residual Learning for Image Recognition|He|2015|180000|vision,deep learning
+5|Generative Adversarial Networks|Goodfellow|2014|65000|vision,generative,deep learning
+6|Adam: A Method for Stochastic Optimization|Kingma|2014|150000|optimization,deep learning
+7|Playing Atari with Deep Reinforcement Learning|Mnih|2013|20000|reinforcement learning,deep learning
+8|Mastering the Game of Go|Silver|2016|18000|reinforcement learning,games
+9|Efficient Estimation of Word Representations|Mikolov|2013|35000|nlp,embeddings
+10|GloVe: Global Vectors for Word Representation|Pennington|2014|30000|nlp,embeddings
+11|Random Forests|Breiman|2001|110000|classical ml
+12|Support-Vector Networks|Cortes|1995|75000|classical ml
+13|Semi-Supervised Classification with Graph Convolutional Networks|Kipf|2016|25000|graphs,deep learning
+14|Dropout: A Simple Way to Prevent Overfitting|Srivastava|2014|50000|deep learning,optimization
+15|Batch Normalization|Ioffe|2015|55000|deep learning,optimization
+16|Language Models are Few-Shot Learners|Brown|2020|40000|nlp,transformers,generative
+17|An Image is Worth 16x16 Words|Dosovitskiy|2020|35000|vision,transformers
+18|Denoising Diffusion Probabilistic Models|Ho|2020|15000|generative,vision
+19|XGBoost: A Scalable Tree Boosting System|Chen|2016|45000|classical ml,boosting
+20|Learning Representations by Back-propagating Errors|Rumelhart|1986|30000|deep learning,optimization
+21|Neural Machine Translation by Jointly Learning to Align and Translate|Bahdanau|2014|38000|nlp,deep learning
+22|Proximal Policy Optimization Algorithms|Schulman|2017|20000|reinforcement learning,optimization
+23|A Note on Two Problems in Connexion with Graphs|Dijkstra|1959|20000|algorithms
